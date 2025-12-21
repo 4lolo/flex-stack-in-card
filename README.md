@@ -1,4 +1,4 @@
-# Vertical Stack In Card
+# Flex Stack In Card
 
 ![Version](https://img.shields.io/github/v/release/ofekashery/vertical-stack-in-card)
 ![Downloads](https://img.shields.io/github/downloads/ofekashery/vertical-stack-in-card/total)
