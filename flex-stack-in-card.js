@@ -15,7 +15,10 @@ const DEFAULT_CONTAINER_CONTENT_STYLE = {
 const DEFAULT_CARD_STYLE = {
   'box-shadow': 'none',
   'border-radius': '0',
-  'border': 'none'
+  'border': 'none',
+  'flex-basis': '51%',
+  'flex-grow': '1',
+  'flex-shrink': '0'
 };
 
 function applyStyle(element, style) {
