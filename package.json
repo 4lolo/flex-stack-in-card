@@ -13,7 +13,7 @@
   "license": "ISC",
   "author": "",
   "type": "commonjs",
-  "main": "src/flex-stack-in-card.js",
+  "main": "flex-stack-in-card.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
