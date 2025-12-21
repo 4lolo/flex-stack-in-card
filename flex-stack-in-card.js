@@ -1,10 +1,10 @@
-import * as pckg from './package.json';
-
-console.log(
-  `%c${pckg.name}\n%cVersion: ${pckg.version}`,
-  'color: #1976d2; font-weight: bold;',
-  ''
-);
+// import * as pckg from './package.json';
+//
+// console.log(
+//   `%c${pckg.name}\n%cVersion: ${pckg.version}`,
+//   'color: #1976d2; font-weight: bold;',
+//   ''
+// );
 
 class FlexStackInCard extends HTMLElement {
   constructor() {
