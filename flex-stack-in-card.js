@@ -14,7 +14,7 @@ const DEFAULT_CONTAINER_CONTENT_STYLE = {
   'flex-wrap': 'wrap'
 };
 const DEFAULT_CARD_STYLE = {
-  'flex-basis': '51%',
+  'flex-basis': '80%',
   'flex-grow': '1',
   'flex-shrink': '0'
 };
