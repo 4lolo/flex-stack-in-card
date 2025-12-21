@@ -14,19 +14,19 @@ const DEFAULT_CONTAINER_CONTENT_STYLE = {
   'flex-wrap': 'wrap'
 };
 const DEFAULT_CARD_STYLE = {
-  'box-shadow': 'none',
-  'border-radius': '0',
-  'border': 'none',
   'flex-basis': '51%',
   'flex-grow': '1',
   'flex-shrink': '0'
 };
+const DEFAULT_CARD_CONTENT_STYLE = {
+  'box-shadow': 'none',
+  'border-radius': '0',
+  'border': 'none',
+  'margin': '0'
+}
 
 function applyStyle(element, style) {
-  if (!element?.style) {
-    return;
-  }
-  if (!style) {
+  if (!element?.style || !style) {
     return;
   }
 
@@ -63,6 +63,10 @@ class FlexStackInCard extends HTMLElement {
       cardStyle: {
         ...DEFAULT_CARD_STYLE,
         ...config.cardStyle
+      },
+      cardContentStyle: {
+        ...DEFAULT_CARD_CONTENT_STYLE,
+        ...config.cardContentStyle
       }
     };
     this._refCards = [];
@@ -139,12 +143,17 @@ class FlexStackInCard extends HTMLElement {
   _styleCard(cardElement, cardConfig) {
     const config = this._config;
 
+    applyStyle(cardElement, {
+      ...config.cardStyle,
+      ...cardConfig.cardStyle
+    })
+
     if (cardElement.shadowRoot) {
       if (cardElement.shadowRoot.querySelector('ha-card')) {
         let ele = cardElement.shadowRoot.querySelector('ha-card');
         applyStyle(ele, {
-          ...config.cardStyle,
-          ...cardConfig.cardStyle
+          ...config.cardContentStyle,
+          ...cardConfig.cardContentStyle
         })
       } else {
         let searchEles = cardElement.shadowRoot.getElementById('root');
@@ -156,9 +165,6 @@ class FlexStackInCard extends HTMLElement {
         }
         searchEles = searchEles.childNodes;
         for (let i = 0; i < searchEles.length; i++) {
-          if (searchEles[i].style) {
-            searchEles[i].style.margin = '0px';
-          }
           this._styleCard(searchEles[i], cardConfig);
         }
       }
@@ -169,15 +175,12 @@ class FlexStackInCard extends HTMLElement {
       ) {
         let ele = cardElement.querySelector('ha-card');
         applyStyle(ele, {
-          ...config.cardStyle,
-          ...cardConfig.cardStyle
+          ...config.cardContentStyle,
+          ...cardConfig.cardContentStyle
         });
       }
       let searchEles = cardElement.childNodes;
       for (let i = 0; i < searchEles.length; i++) {
-        if (searchEles[i] && searchEles[i].style) {
-          searchEles[i].style.margin = '0px';
-        }
         this._styleCard(searchEles[i], cardConfig);
       }
     }
