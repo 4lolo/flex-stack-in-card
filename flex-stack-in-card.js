@@ -47,9 +47,18 @@ class FlexStackInCard extends HTMLElement {
     }
     this._cardSize = Promise.withResolvers();
     this._config = {
-      containerStyle: DEFAULT_CONTAINER_STYLE,
-      containerContentStyle: DEFAULT_CONTAINER_CONTENT_STYLE,
-      cardStyle: DEFAULT_CARD_STYLE,
+      containerStyle: {
+        ...DEFAULT_CONTAINER_STYLE,
+        ...config.containerStyle
+      },
+      containerContentStyle: {
+        ...DEFAULT_CONTAINER_CONTENT_STYLE,
+        ...config.containerContentStyle
+      },
+      cardStyle: {
+        ...DEFAULT_CARD_STYLE,
+        ...config.cardStyle
+      },
       ...config
     };
     this._refCards = [];
