@@ -10,7 +10,8 @@ const DEFAULT_CONTAINER_STYLE = {
   'overflow': 'hidden'
 };
 const DEFAULT_CONTAINER_CONTENT_STYLE = {
-  'display': 'flex'
+  'display': 'flex',
+  'flex-wrap': 'wrap'
 };
 const DEFAULT_CARD_STYLE = {
   'box-shadow': 'none',
@@ -50,6 +51,7 @@ class FlexStackInCard extends HTMLElement {
     }
     this._cardSize = Promise.withResolvers();
     this._config = {
+      ...config,
       containerStyle: {
         ...DEFAULT_CONTAINER_STYLE,
         ...config.containerStyle
@@ -61,8 +63,7 @@ class FlexStackInCard extends HTMLElement {
       cardStyle: {
         ...DEFAULT_CARD_STYLE,
         ...config.cardStyle
-      },
-      ...config
+      }
     };
     this._refCards = [];
     this.renderCard().then(() => {});
