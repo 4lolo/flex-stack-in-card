@@ -116,10 +116,12 @@ class FlexStackInCard extends HTMLElement {
     container.appendChild(containerContent);
 
     const shadowRoot = this.shadowRoot || this.attachShadow({ mode: 'open' });
-    while (shadowRoot.hasChildNodes()) {
-      shadowRoot.removeChild(shadowRoot.lastChild);
+    if (this._container && this._container.parentNode === shadowRoot) {
+      shadowRoot.replaceChild(container, this._container);
+    } else {
+      shadowRoot.appendChild(container);
     }
-    shadowRoot.appendChild(container);
+    this._container = container;
 
     // Signal card render complete
     resolveCardSize();

@@ -1,6 +1,6 @@
 {
   "name": "flex-stack-in-card",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Custom Home Assistant Lovelace card to group multiple cards using CSS Flexbox.",
   "homepage": "https://github.com/4lolo/flex-stack-in-card#readme",
   "bugs": {
@@ -14,17 +14,7 @@
   "author": "",
   "type": "commonjs",
   "main": "flex-stack-in-card.js",
-  "engines": {
-    "node": ">=22.18.0"
-  },
   "scripts": {
-    "build": "webpack --mode production",
-    "dev": "webpack serve --mode development",
     "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "devDependencies": {
-    "webpack": "^5.114.4",
-    "webpack-cli": "^8.0.0",
-    "webpack-dev-server": "^6.4.1"
   }
 }

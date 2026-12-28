@@ -43,7 +43,7 @@ If you configure Lovelace resources via YAML, add a reference to `flex-stack-in-
 
 ```yaml
 resources:
-  - url: /local/flex-stack-in-card.js?v=1.0.2
+  - url: /local/flex-stack-in-card.js?v=1.1.0
     type: module
 ```
 
@@ -51,7 +51,7 @@ Alternatively, via the UI:
 
 1. Navigate to **Settings** -> **Dashboards** -> menu (top right) -> **Resources**.
 2. Click **Add resource**, and fill out the form:
-   - **URL:** `/local/flex-stack-in-card.js?v=1.0.2`
+   - **URL:** `/local/flex-stack-in-card.js?v=1.1.0`
    - **Resource type:** `JavaScript Module`
 3. Click **Create** and refresh your browser.
 
