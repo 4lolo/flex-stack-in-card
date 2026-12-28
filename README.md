@@ -1,70 +1,66 @@
 # Flex Stack In Card
 
-![Version](https://img.shields.io/github/v/release/ofekashery/vertical-stack-in-card)
-![Downloads](https://img.shields.io/github/downloads/ofekashery/vertical-stack-in-card/total)
-![Stars](https://img.shields.io/github/stars/ofekashery/vertical-stack-in-card)
-![HACS](https://img.shields.io/badge/HACS-Default-41BDF5.svg)
+![Version](https://img.shields.io/github/v/release/4lolo/flex-stack-in-card)
+![Stars](https://img.shields.io/github/stars/4lolo/flex-stack-in-card)
+![License](https://img.shields.io/github/license/4lolo/flex-stack-in-card)
 
-**Vertical Stack In Card** is a custom Lovelace card for Home Assistant, allowing you to group multiple cards into a single sleek card. It offers a clean, organized way to display multiple cards in your Home Assistant dashboard.
-
-![Showcase Card](https://user-images.githubusercontent.com/16443111/220773923-c28009d6-edfc-4ffd-9290-3e0c6e1acf73.png)
+**Flex Stack In Card** is a custom Lovelace card for Home Assistant that groups multiple cards into a single sleek card using CSS Flexbox, inspired by [vertical-stack-in-card](https://github.com/ofekashery/vertical-stack-in-card).
 
 ## Configuration Options
 
-| Name         | Type    | Default | Description                                       |
-| ------------ | ------- | ------- | ------------------------------------------------- |
-| `type`       | string  | N/A     | Must be `custom:vertical-stack-in-card`.          |
-| `cards`      | list    | N/A     | List of cards to include.                         |
-| `title`      | string  | None    | Optional. Title displayed at the top of the card. |
-| `horizontal` | boolean | false   | Optional. Whatever stack cards horizontally.      |
-| `styles`     | object  | None    | Optional. Add custom CSS for advanced styling.    |
+| Name                    | Type   | Default                                                                                       | Description                                                                 |
+| ----------------------- | ------ | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `type`                  | string | N/A                                                                                           | Must be `custom:flex-stack-in-card`.                                        |
+| `cards`                 | list   | N/A                                                                                           | List of child cards to include.                                             |
+| `title`                 | string | None                                                                                          | Optional. Title displayed at the top of the card.                           |
+| `containerStyle`        | object | `{ overflow: 'hidden' }`                                                                      | Optional. CSS properties merged onto the outer `ha-card`.                   |
+| `containerContentStyle` | object | `{ display: 'flex', flex-wrap: 'wrap' }`                                                      | Optional. CSS properties merged onto the flex wrapper inside the `ha-card`. |
+| `cardStyle`             | object | `{ flex-basis: '80%', flex-grow: '1', flex-shrink: '0' }`                                     | Optional. CSS properties merged onto each child card element.               |
+| `cardContentStyle`      | object | `{ box-shadow: 'none', border-radius: '0', border: 'none', margin: '0' }`                     | Optional. CSS properties merged onto each child card's inner `ha-card`.     |
+
+`cardStyle` and `cardContentStyle` can also be set on individual entries inside `cards` to override the top-level defaults for that specific card. Style values support `!important`.
 
 ## Installation
 
-### Via HACS (Home Assistant Community Store)
+### Via HACS (Custom Repository)
 
-1. Open HACS in Home Assistant.
-2. Search for "Vertical Stack In Card."
-3. Install and follow the setup instructions.
+1. Open **HACS** in Home Assistant.
+2. Open the menu (top right) and select **Custom repositories**.
+3. Add `https://github.com/4lolo/flex-stack-in-card` with category **Dashboard** (or **Lovelace** on older HACS versions).
+4. Search for **Flex Stack In Card**, install it, and reload your browser.
 
 ### Manual Installation
 
-Download the [`flex-stack-in-card.js`](https://raw.githubusercontent.com/ofekashery/vertical-stack-in-card/master/vertical-stack-in-card.js) into your `<config directory>/www` directory.
+Download [`flex-stack-in-card.js`](https://raw.githubusercontent.com/4lolo/flex-stack-in-card/main/flex-stack-in-card.js) into your `<config directory>/www` directory:
 
 ```bash
-wget https://raw.githubusercontent.com/ofekashery/vertical-stack-in-card/master/flex-stack-in-card.js
-mv flex-stack-in-card.js /config/www/
+wget https://raw.githubusercontent.com/4lolo/flex-stack-in-card/main/flex-stack-in-card.js -O /config/www/flex-stack-in-card.js
 ```
 
 #### Add resource reference
 
-If you configure Lovelace via YAML, add a reference to `flex-stack-in-card.js` inside your `configuration.yaml`:
+If you configure Lovelace resources via YAML, add a reference to `flex-stack-in-card.js`:
 
 ```yaml
 resources:
-  - url: /local/flex-stack-in-card.js?v=1.0.1
-    type: js
+  - url: /local/flex-stack-in-card.js?v=1.0.2
+    type: module
 ```
 
-Alternatively, if you prefer the graphical editor, use the menu to add the resource.
+Alternatively, via the UI:
 
-1. Make sure, **advanced mode** is enabled in your user profile (click on your user name to get there).
-
-2. Navigate to the **Configuration** -> **Lovelace Dashboards** -> **Resources**.
-
-3. Click on **Add resource**, and fill out the form as follows:
-
-   - **Url:** `/local/flex-stack-in-card.js?v=1.0.1`
+1. Navigate to **Settings** -> **Dashboards** -> menu (top right) -> **Resources**.
+2. Click **Add resource**, and fill out the form:
+   - **URL:** `/local/flex-stack-in-card.js?v=1.0.2`
    - **Resource type:** `JavaScript Module`
-
-4. Finish by clicking **Create** and refresh your browser.
+3. Click **Create** and refresh your browser.
 
 ## Usage
 
-Add the card to your Lovelace UI configuration:
+### Basic Example
 
 ```yaml
-type: 'custom:vertical-stack-in-card'
+type: custom:flex-stack-in-card
 title: My Card
 cards:
   - type: glance
@@ -79,6 +75,30 @@ cards:
       - light.ambient_lights
 ```
 
+### Custom Flex Layout Example
+
+```yaml
+type: custom:flex-stack-in-card
+title: Living Room
+containerContentStyle:
+  display: flex
+  flex-wrap: wrap
+  gap: 4px
+cardStyle:
+  flex-basis: 45%
+  flex-grow: 1
+cards:
+  - type: entity
+    entity: sensor.temperature_sensor
+  - type: entity
+    entity: sensor.humidity_sensor
+  - type: entities
+    cardStyle:
+      flex-basis: 100%
+    entities:
+      - light.ambient_lights
+```
+
 ## Acknowledgements
 
-Thanks to [@ciotlosm](https://github.com/ciotlosm) and [@thomasloven](https://github.com/thomasloven) for their inspiration and contributions in building the foundation of this project.
+Based on [`vertical-stack-in-card`](https://github.com/ofekashery/vertical-stack-in-card) by [@ofekashery](https://github.com/ofekashery). Thanks to [@ciotlosm](https://github.com/ciotlosm) and [@thomasloven](https://github.com/thomasloven) for their original inspiration and contributions.

@@ -1,11 +1,3 @@
-// import * as pckg from './package.json';
-//
-// console.log(
-//   `%c${pckg.name}\n%cVersion: ${pckg.version}`,
-//   'color: #1976d2; font-weight: bold;',
-//   ''
-// );
-
 const DEFAULT_CONTAINER_STYLE = {
   'overflow': 'hidden'
 };
@@ -30,18 +22,24 @@ function applyStyle(element, style) {
     return;
   }
 
-  Object.entries(style).forEach(([key, value]) =>
-      element.style.setProperty(key, value)
-  );
+  Object.entries(style).forEach(([key, value]) => {
+    const strValue = String(value);
+    const isImportant = /\s*!important\s*$/i.test(strValue);
+    const cleanValue = isImportant
+      ? strValue.replace(/\s*!important\s*$/i, '')
+      : strValue;
+    element.style.setProperty(key, cleanValue, isImportant ? 'important' : '');
+  });
 }
 
 class FlexStackInCard extends HTMLElement {
   constructor() {
     super();
+    this._renderId = 0;
   }
 
   get updateComplete() {
-    return this._cardSize?.promise;
+    return this._cardSizePromise;
   }
 
   // noinspection JSUnusedGlobalSymbols
@@ -49,7 +47,12 @@ class FlexStackInCard extends HTMLElement {
     if (!config || !config.cards || !Array.isArray(config.cards)) {
       throw new Error('Card config incorrect');
     }
-    this._cardSize = Promise.withResolvers();
+    this._renderId += 1;
+    const renderId = this._renderId;
+    let resolveCardSize;
+    this._cardSizePromise = new Promise((resolve) => {
+      resolveCardSize = resolve;
+    });
     this._config = {
       ...config,
       containerStyle: {
@@ -70,20 +73,31 @@ class FlexStackInCard extends HTMLElement {
       }
     };
     this._refCards = [];
-    this.renderCard().then(() => {});
+    this.renderCard(renderId, resolveCardSize);
   }
 
-  async renderCard() {
+  async renderCard(renderId, resolveCardSize) {
     const config = this._config;
-    const promises = config.cards.map((config) =>
-      this._createCardElement(config)
+    const promises = config.cards.map((cardConfig, index) =>
+      this._createCardElement(cardConfig, index, renderId)
     );
-    this._refCards = await Promise.all(promises);
+    const refCards = await Promise.all(promises);
+
+    if (renderId !== this._renderId) {
+      resolveCardSize();
+      return;
+    }
+
+    this._refCards = refCards;
 
     // Style cards
     this._refCards.forEach((card) => {
       if (card.element.updateComplete) {
-        card.element.updateComplete.then(() => this._styleCard(card.element, card.config));
+        card.element.updateComplete.then(() => {
+          if (renderId === this._renderId) {
+            this._styleCard(card.element, card.config);
+          }
+        });
       } else {
         this._styleCard(card.element, card.config);
       }
@@ -92,7 +106,9 @@ class FlexStackInCard extends HTMLElement {
     // Create the card
     const container = document.createElement('ha-card');
     const containerContent = document.createElement('div');
-    container.header = config.title;
+    if (config.title !== undefined) {
+      container.header = config.title;
+    }
     applyStyle(container, config.containerStyle);
     applyStyle(containerContent, config.containerContentStyle);
 
@@ -105,11 +121,11 @@ class FlexStackInCard extends HTMLElement {
     }
     shadowRoot.appendChild(container);
 
-    // Calculate card size
-    this._cardSize.resolve();
+    // Signal card render complete
+    resolveCardSize();
   }
 
-  async _createCardElement(cardConfig) {
+  async _createCardElement(cardConfig, index, renderId) {
     const helpers = await window.loadCardHelpers();
     const cardElement =
       cardConfig.type === 'divider'
@@ -121,8 +137,27 @@ class FlexStackInCard extends HTMLElement {
       'll-rebuild',
       (ev) => {
         ev.stopPropagation();
-        this._createCardElement(cardConfig).then(() => {
-          this.renderCard();
+        if (renderId !== this._renderId) {
+          return;
+        }
+        this._createCardElement(cardConfig, index, renderId).then((rebuiltCard) => {
+          if (renderId !== this._renderId) {
+            return;
+          }
+          const oldElement = this._refCards[index]?.element;
+          this._refCards[index] = rebuiltCard;
+          if (oldElement && oldElement.parentNode) {
+            oldElement.parentNode.replaceChild(rebuiltCard.element, oldElement);
+          }
+          if (rebuiltCard.element.updateComplete) {
+            rebuiltCard.element.updateComplete.then(() => {
+              if (renderId === this._renderId) {
+                this._styleCard(rebuiltCard.element, rebuiltCard.config);
+              }
+            });
+          } else {
+            this._styleCard(rebuiltCard.element, rebuiltCard.config);
+          }
         });
       },
       { once: true }
@@ -140,48 +175,48 @@ class FlexStackInCard extends HTMLElement {
     }
   }
 
-  _styleCard(cardElement, cardConfig) {
+  _styleCard(cardElement, cardConfig, isRoot = true) {
     const config = this._config;
 
-    applyStyle(cardElement, {
-      ...config.cardStyle,
-      ...cardConfig.cardStyle
-    })
+    if (isRoot) {
+      applyStyle(cardElement, {
+        ...config.cardStyle,
+        ...cardConfig.cardStyle
+      });
+    }
 
     if (cardElement.shadowRoot) {
-      if (cardElement.shadowRoot.querySelector('ha-card')) {
-        let ele = cardElement.shadowRoot.querySelector('ha-card');
-        applyStyle(ele, {
-          ...config.cardContentStyle,
-          ...cardConfig.cardContentStyle
-        })
-      } else {
-        let searchEles = cardElement.shadowRoot.getElementById('root');
-        if (!searchEles) {
-          searchEles = cardElement.shadowRoot.getElementById('card');
-        }
-        if (!searchEles) {
-          return;
-        }
-        searchEles = searchEles.childNodes;
-        for (let i = 0; i < searchEles.length; i++) {
-          this._styleCard(searchEles[i], cardConfig);
-        }
-      }
-    } else {
-      if (
-        typeof cardElement.querySelector === 'function' &&
-        cardElement.querySelector('ha-card')
-      ) {
-        let ele = cardElement.querySelector('ha-card');
-        applyStyle(ele, {
+      const haCard = cardElement.shadowRoot.querySelector('ha-card');
+      if (haCard) {
+        applyStyle(haCard, {
           ...config.cardContentStyle,
           ...cardConfig.cardContentStyle
         });
+      } else {
+        const searchRoot =
+          cardElement.shadowRoot.getElementById('root') ||
+          cardElement.shadowRoot.getElementById('card');
+        if (!searchRoot) {
+          return;
+        }
+        const searchEles = searchRoot.children;
+        for (let i = 0; i < searchEles.length; i++) {
+          this._styleCard(searchEles[i], cardConfig, false);
+        }
       }
-      let searchEles = cardElement.childNodes;
+    } else {
+      if (typeof cardElement.querySelector === 'function') {
+        const haCard = cardElement.querySelector('ha-card');
+        if (haCard) {
+          applyStyle(haCard, {
+            ...config.cardContentStyle,
+            ...cardConfig.cardContentStyle
+          });
+        }
+      }
+      const searchEles = cardElement.children || [];
       for (let i = 0; i < searchEles.length; i++) {
-        this._styleCard(searchEles[i], cardConfig);
+        this._styleCard(searchEles[i], cardConfig, false);
       }
     }
   }
@@ -197,28 +232,27 @@ class FlexStackInCard extends HTMLElement {
   }
 
   async getCardSize() {
-    await this._cardSize.promise;
-    const sizes = await Promise.all(this._refCards.map(card => this._computeCardSize(card.element)));
+    await this._cardSizePromise;
+    const sizes = await Promise.all(this._refCards.map((card) => this._computeCardSize(card.element)));
     return sizes.reduce((a, b) => a + b, 0);
   }
 
   static async getConfigElement() {
     // Ensure the hui-stack-card-editor is loaded.
-    let cls = customElements.get('hui-flex-stack-card');
+    let cls = customElements.get('hui-vertical-stack-card');
     if (!cls) {
       const helpers = await window.loadCardHelpers();
       helpers.createCardElement({ type: 'vertical-stack', cards: [] });
-      await customElements.whenDefined('hui-flex-stack-card');
-      cls = customElements.get('hui-flex-stack-card');
+      await customElements.whenDefined('hui-vertical-stack-card');
+      cls = customElements.get('hui-vertical-stack-card');
     }
     const configElement = await cls.getConfigElement();
 
-    // Patch setConfig to remove non-VSIC config options.
+    // Preserve flex-stack-in-card style options while delegating to the stack editor.
     const originalSetConfig = configElement.setConfig;
     configElement.setConfig = (config) =>
       originalSetConfig.call(configElement, {
-        type: config.type,
-        title: config.title,
+        ...config,
         cards: config.cards || [],
       });
 

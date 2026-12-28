@@ -1,12 +1,19 @@
 const path = require('path');
 
 module.exports = {
-    //...
-    devServer: {
-        static: {
-            directory: path.join(__dirname, 'src'),
-        },
-        compress: true,
-        port: 9000,
+  entry: './flex-stack-in-card.js',
+  output: {
+    filename: 'flex-stack-in-card.js',
+    path: path.resolve(__dirname, 'dist'),
+  },
+  devServer: {
+    static: {
+      directory: __dirname,
     },
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+    },
+    compress: true,
+    port: 9000,
+  },
 };

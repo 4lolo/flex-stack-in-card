@@ -1,25 +1,30 @@
 {
   "name": "flex-stack-in-card",
   "version": "1.0.2",
-  "description": "![Version](https://img.shields.io/github/v/release/4lolo/flex-stack-in-card) ![Downloads](https://img.shields.io/github/downloads/ofekashery/vertical-stack-in-card/total) ![Stars](https://img.shields.io/github/stars/ofekashery/vertical-stack-in-card) ![HACS](https://img.shields.io/badge/HACS-Default-41BDF5.svg)",
-  "homepage": "https://github.com/4lolo/vertical-stack-in-card#readme",
+  "description": "Custom Home Assistant Lovelace card to group multiple cards using CSS Flexbox.",
+  "homepage": "https://github.com/4lolo/flex-stack-in-card#readme",
   "bugs": {
-    "url": "https://github.com/4lolo/vertical-stack-in-card/issues"
+    "url": "https://github.com/4lolo/flex-stack-in-card/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/4lolo/vertical-stack-in-card.git"
+    "url": "git+https://github.com/4lolo/flex-stack-in-card.git"
   },
-  "license": "ISC",
+  "license": "MIT",
   "author": "",
   "type": "commonjs",
   "main": "flex-stack-in-card.js",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
+    "build": "webpack --mode production",
+    "dev": "webpack serve --mode development",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "devDependencies": {
-    "webpack": "^5.104.1",
-    "webpack-cli": "^6.0.1",
-    "webpack-dev-server": "^5.2.2"
+    "webpack": "^5.114.4",
+    "webpack-cli": "^8.0.0",
+    "webpack-dev-server": "^6.4.1"
   }
 }
